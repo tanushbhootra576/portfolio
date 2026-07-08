@@ -9,7 +9,7 @@ const experiences = [
         period: 'July-2026',
         location: 'Remote',
         color: '#FF9900', // Amazon Brand Color
-        logo: 'https://cdn.simpleicons.org/amazon', 
+        logo: '/imgs/logos/amazon.svg', 
     
   bullets: [
       'Selected as a Fellow among the top 2.2% of 1.34 lakh+ applicants nationwide.',
@@ -126,7 +126,7 @@ const Timeline = () => {
 
                                     <div className="card-header">
                                         <div className="logo-box">
-                                            {exp.logo && (exp.logo.startsWith('data:image') || exp.logo.startsWith('http')) ? (
+                                            {exp.logo && (exp.logo.startsWith('data:image') || exp.logo.includes('/')) ? (
                                                 <img src={exp.logo} alt={exp.org} className="box-img" />
                                             ) : (
                                                 <span className="text-logo">{exp.logo || exp.org.charAt(0)}</span>
