@@ -4,6 +4,20 @@ import './Timeline.css';
 
 const experiences = [
     {
+        role: 'Fellow | Machine Learning Summer School 2026',
+        org: 'Amazon',
+        period: 'July-2026',
+        location: 'Remote',
+        color: '#FF9900', // Amazon Brand Color
+        logo: 'https://cdn.simpleicons.org/amazon', 
+    
+  bullets: [
+      'Selected as a Fellow among the top 2.2% of 1.34 lakh+ applicants nationwide.',
+      'Deep-dived into mathematical foundations of Machine Learning, including probabilistic modeling and statistical inference.',
+      'Engaged with industry-leading mentors to bridge the gap between theoretical ML concepts and scalable real-world system design.'
+  ]
+    },
+    {
         role: '3rd Position Winner (Team)',
         org: 'TetherX Hackathon - VIT Chennai Student Chapter',
         period: 'March-2026',
@@ -112,7 +126,7 @@ const Timeline = () => {
 
                                     <div className="card-header">
                                         <div className="logo-box">
-                                            {exp.logo && exp.logo.startsWith('data:image') ? (
+                                            {exp.logo && (exp.logo.startsWith('data:image') || exp.logo.startsWith('http')) ? (
                                                 <img src={exp.logo} alt={exp.org} className="box-img" />
                                             ) : (
                                                 <span className="text-logo">{exp.logo || exp.org.charAt(0)}</span>
