@@ -40,7 +40,7 @@ const projects = [
         title: "Grid",
         description: "Grid is a scalable, Next.js based platform engineered for academic networking, portfolio verification, and hyper-local community management.",
         tech: ["Next.js", "TypeScript", "MongoDB", "WebLLM", "TailwindCSS"],
-        image: "/imgs/CampusConnect.webp",
+        image: "/imgs/GridSaga.png",
         link: "https://studentverse-amber.vercel.app/",
         github: "https://github.com/tanushbhootra576/grid.git"
     },
