@@ -1,9 +1,10 @@
 .timeline-section {
-    background: var(--bg-dark);
+    background: black;
     padding: var(--space-2xl) 0;
     position: relative;
-    overflow: visible; 
-    clip-path: inset(0); /* CRITICAL: Clips the bg-text blowout horizontally WITHOUT breaking position: sticky! */
+    overflow: visible;
+    clip-path: inset(0);
+    /* CRITICAL: Clips the bg-text blowout horizontally WITHOUT breaking position: sticky! */
     color: #e2e8f0;
     font-family: var(--font-sans);
 }
@@ -16,8 +17,8 @@
     right: 0;
     height: 100%;
     background:
-        radial-gradient(circle at 15% 50%, rgba(255, 255, 255, 0.02) 0%, transparent 50%),
-        radial-gradient(circle at 85% 30%, rgba(255, 255, 255, 0.02) 0%, transparent 50%);
+        radial-gradient(circle at 15% 50%, rgba(0, 0, 0, 0.02) 0%, transparent 50%),
+        radial-gradient(circle at 85% 30%, rgba(0, 0, 0, 0.02) 0%, transparent 50%);
     pointer-events: none;
     z-index: 0;
 }
@@ -62,7 +63,7 @@
 }
 
 .card-inner {
-    background: #0a0a0c;
+    background: #000000;
     border-radius: inherit;
     padding: clamp(1.5rem, 3vw, 2.5rem) clamp(1.25rem, 3vw, 3rem);
     position: relative;
@@ -86,7 +87,7 @@
 .logo-box {
     width: 80px;
     height: 80px;
-    background: rgba(255, 255, 255, 0.03);
+    background: rgba(0, 0, 0, 0.03);
     border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 20px;
     display: flex;

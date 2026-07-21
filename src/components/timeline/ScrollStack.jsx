@@ -7,44 +7,80 @@ gsap.registerPlugin(ScrollTrigger);
 
 export const ScrollStackItem = ({ children, index = 0 }) => {
     const cardRef = useRef(null);
+    const exitRef = useRef(null);
+    const entranceRef = useRef(null);
 
     useEffect(() => {
         const card = cardRef.current;
-        if (!card) return;
+        const exitNode = exitRef.current;
+        const entranceNode = entranceRef.current;
+        if (!card || !exitNode || !entranceNode) return;
 
-        // Native GSAP ScrollTrigger for the subtle push-back effect 
-        // This replaces the laggy manual requestAnimationFrame loop
-        const tween = gsap.to(card, {
-            scale: 0.92,
-            opacity: 0.5,
-            ease: "none",
+        const isEven = index % 2 === 0;
+
+        // 1. Entrance Animation (Innermost Layer)
+        const entranceTween = gsap.fromTo(entranceNode, 
+            {
+                z: -800,
+                rotationX: 80,
+                rotationY: isEven ? 45 : -45,
+                opacity: 0,
+                y: 300,
+            },
+            {
+                z: 0,
+                rotationX: 0,
+                rotationY: 0,
+                opacity: 1,
+                y: 0,
+                duration: 0.8,
+                ease: "back.out(1.2)",
+                scrollTrigger: {
+                    trigger: card, // trigger based on sticky position
+                    start: "top 95%", 
+                    toggleActions: "play none none reverse"
+                }
+            }
+        );
+
+        // 2. Exit Animation (Middle Layer)
+        const exitTween = gsap.to(exitNode, {
+            z: -1000,
+            rotationX: -60,
+            scale: 0.5,
+            opacity: 0,
+            ease: "power2.inOut",
             scrollTrigger: {
                 trigger: card,
-                // The animation starts scaling the card down just as it hits the sticky point
-                start: "top 15%", 
+                start: `top ${15 + index * 1}%`, 
                 end: "bottom top",
-                scrub: 1, // 1 second smoothing completely eliminates jitter
+                scrub: 1,
             }
         });
 
         return () => {
-            if (tween.scrollTrigger) tween.scrollTrigger.kill();
-            tween.kill();
+            if (entranceTween.scrollTrigger) entranceTween.scrollTrigger.kill();
+            entranceTween.kill();
+            if (exitTween.scrollTrigger) exitTween.scrollTrigger.kill();
+            exitTween.kill();
         };
-    }, []);
+    }, [index]);
 
     return (
         <div 
             ref={cardRef} 
             className="scroll-stack-card" 
-            // The browser's native CSS position: sticky handles the exact stacking instantly
-            // We give each card a slight downward offset so they look perfectly stacked like a deck
             style={{ 
                 top: `calc(15vh + ${index * 15}px)`, 
-                zIndex: index 
+                zIndex: index,
+                perspective: "1500px"
             }}
         >
-            {children}
+            <div ref={exitRef} style={{ width: '100%', height: '100%', transformStyle: 'preserve-3d', willChange: 'transform, opacity' }}>
+                <div ref={entranceRef} style={{ width: '100%', height: '100%', transformStyle: 'preserve-3d', willChange: 'transform, opacity' }}>
+                    {children}
+                </div>
+            </div>
         </div>
     );
 };

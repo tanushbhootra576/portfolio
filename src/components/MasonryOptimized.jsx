@@ -1,49 +1,21 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState, useCallback, memo } from 'react';
 import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import MasonryItem from './MasonryItem';
 import './Masonry.css';
 
 /**
- * Optimized Masonry Component
- *
- * Key Performance Optimizations:
- * 1. ✅ Lazy grid calculation with useMemo
- * 2. ✅ Lazy image loading (no preload)
- * 3. ✅ Memoized MasonryItem components
- * 4. ✅ GSAP animations queued, not blocking
- * 5. ✅ Responsive images with srcSet
- * 6. ✅ Blur-up LQIP effect
- * 7. ✅ Prevent CLS with aspect ratios
- * 8. ✅ Accessible (aria labels, keyboard support)
- * 9. ✅ ResizeObserver for responsive grid
- *
- * @param {array} items - Image items array
- * @param {string} ease - GSAP easing function
- * @param {number} duration - Animation duration
- * @param {number} stagger - Stagger delay between items
- * @param {string} animateFrom - Animation direction
- * @param {boolean} scaleOnHover - Apply hover scale
- * @param {number} hoverScale - Hover scale factor
- * @param {boolean} blurToFocus - Blur-to-focus effect
- * @param {boolean} colorShiftOnHover - Color shift on hover
+ * Optimized Pro-Level Masonry Component
  */
 const MasonryOptimized = memo(
     ({
         items,
-        ease = 'power3.out',
-        duration = 0.6,
-        stagger = 0.05,
-        animateFrom = 'bottom',
-        scaleOnHover = true,
-        hoverScale = 0.95,
         blurToFocus = true,
-        colorShiftOnHover = false,
     }) => {
         const containerRef = useRef(null);
         const [containerWidth, setContainerWidth] = useState(0);
         const [columns, setColumns] = useState(4);
         const [isMobile, setIsMobile] = useState(false);
-        const animatedItemsRef = useRef(new Set());
 
         // Responsive column count based on viewport
         useLayoutEffect(() => {
@@ -53,7 +25,6 @@ const MasonryOptimized = memo(
                 setIsMobile(isMobileView);
 
                 let cols = 1;
-
                 if (width >= 1500) cols = 5;
                 else if (width >= 1000) cols = 4;
                 else if (width >= 600) cols = 3;
@@ -70,22 +41,18 @@ const MasonryOptimized = memo(
             }
 
             updateColumns();
-
             return () => resizeObserver.disconnect();
         }, []);
 
         // Filter items for mobile (load fewer images)
         const filteredItems = useMemo(() => {
-            if (isMobile) {
-                // Show only 8 items on mobile for better performance
-                return items.slice(0, 8);
-            }
+            if (isMobile) return items.slice(0, 8);
             return items;
         }, [items, isMobile]);
 
         // Compute grid layout (memoized)
         const gridLayout = useMemo(() => {
-            if (!containerWidth || !columns) return [];
+            if (!containerWidth || !columns || isMobile) return [];
 
             const colHeights = new Array(columns).fill(0);
             const columnWidth = containerWidth / columns;
@@ -93,7 +60,7 @@ const MasonryOptimized = memo(
             return filteredItems.map((item) => {
                 const col = colHeights.indexOf(Math.min(...colHeights));
                 const x = columnWidth * col;
-                const itemHeight = (item.height / 400) * columnWidth; // Aspect ratio calculation
+                const itemHeight = (item.height / 400) * columnWidth; 
 
                 const position = {
                     x: Math.round(x),
@@ -102,136 +69,116 @@ const MasonryOptimized = memo(
                     h: Math.round(itemHeight),
                 };
 
-                colHeights[col] += itemHeight + 12; // 12px gap
+                colHeights[col] += itemHeight + 16; // 16px gap
 
                 return { ...item, position };
             });
-        }, [filteredItems, containerWidth, columns]);
+        }, [filteredItems, containerWidth, columns, isMobile]);
 
-        // Calculate max height
         const maxHeight = useMemo(() => {
             if (!gridLayout.length) return 0;
             return Math.max(...gridLayout.map((item) => item.position.y + item.position.h));
         }, [gridLayout]);
 
-        // Get initial animation position
-        const getInitialPosition = useCallback(
-            (item) => {
-                let direction = animateFrom;
-                if (animateFrom === 'random') {
-                    const directions = ['top', 'bottom', 'left', 'right'];
-                    direction = directions[Math.floor(Math.random() * directions.length)];
-                }
-
-                const pos = item.position;
-                switch (direction) {
-                    case 'top':
-                        return { x: pos.x, y: -200 };
-                    case 'bottom':
-                        return { x: pos.x, y: window.innerHeight + 200 };
-                    case 'left':
-                        return { x: -200, y: pos.y };
-                    case 'right':
-                        return { x: window.innerWidth + 200, y: pos.y };
-                    case 'center':
-                        return {
-                            x: containerWidth / 2 - pos.w / 2,
-                            y: window.innerHeight / 2 - pos.h / 2,
-                        };
-                    default:
-                        return { x: pos.x, y: pos.y + 100 };
-                }
-            },
-            [animateFrom, containerWidth]
-        );
-
-        // Animate items on mount (only animate items not already animated)
+        // --- Pro-Level Desktop GSAP Animations ---
         useEffect(() => {
-            const itemElements = containerRef.current?.querySelectorAll('.item-wrapper') || [];
+            if (isMobile || !gridLayout.length) return;
+            gsap.registerPlugin(ScrollTrigger);
 
-            const itemsToAnimate = Array.from(itemElements).filter((el) => {
-                const index = Array.from(itemElements).indexOf(el);
-                return index < gridLayout.length && !animatedItemsRef.current.has(index);
-            });
+            const itemsElements = containerRef.current?.querySelectorAll('.item-wrapper') || [];
+            if (!itemsElements.length) return;
 
-            if (itemsToAnimate.length === 0) return;
+            // 1. ScrollTrigger Batch Entrance
+            gsap.set(itemsElements, { y: 80, opacity: 0, scale: 0.9, rotationX: 5 });
 
-            itemsToAnimate.forEach((el, idx) => {
-                const itemIndex = Array.from(itemElements).indexOf(el);
-                const item = gridLayout[itemIndex];
-                if (!item) return;
-
-                animatedItemsRef.current.add(itemIndex);
-
-                const initialPos = getInitialPosition(item);
-
-                gsap.fromTo(
-                    el,
-                    {
-                        x: initialPos.x - item.position.x,
-                        y: initialPos.y - item.position.y,
-                        opacity: 0,
-                        scale: 0.9,
-                    },
-                    {
-                        x: 0,
+            ScrollTrigger.batch(itemsElements, {
+                start: "top 90%",
+                onEnter: (batch) => {
+                    gsap.to(batch, {
                         y: 0,
                         opacity: 1,
                         scale: 1,
-                        duration,
-                        delay: idx * stagger,
-                        ease,
-                    }
-                );
+                        rotationX: 0,
+                        stagger: 0.1,
+                        duration: 0.8,
+                        ease: 'back.out(1.2)',
+                        overwrite: true
+                    });
+                },
+                once: true
             });
-        }, [gridLayout, duration, stagger, ease, getInitialPosition]);
 
-        // Hover effects
+            // 2. Advanced Sibling Blur Hover Effect
+            const onMouseEnter = (e) => {
+                const hoveredItem = e.currentTarget;
+                gsap.to(itemsElements, {
+                    filter: (i, el) => el === hoveredItem ? 'blur(0px) brightness(1.1)' : 'blur(5px) brightness(0.4) grayscale(60%)',
+                    scale: (i, el) => el === hoveredItem ? 1.05 : 0.95,
+                    opacity: (i, el) => el === hoveredItem ? 1 : 0.6,
+                    zIndex: (i, el) => el === hoveredItem ? 10 : 1,
+                    duration: 0.4,
+                    ease: 'power3.out',
+                    overwrite: 'auto'
+                });
+            };
+
+            const onMouseLeave = () => {
+                gsap.to(itemsElements, {
+                    filter: 'blur(0px) brightness(1) grayscale(0%)',
+                    scale: 1,
+                    opacity: 1,
+                    zIndex: 1,
+                    duration: 0.4,
+                    ease: 'power3.out',
+                    overwrite: 'auto'
+                });
+            };
+
+            // Only apply hover if blurToFocus is requested
+            if (blurToFocus) {
+                itemsElements.forEach(el => {
+                    el.addEventListener('mouseenter', onMouseEnter);
+                    el.addEventListener('mouseleave', onMouseLeave);
+                });
+            }
+
+            return () => {
+                ScrollTrigger.getAll().forEach(t => t.kill());
+                itemsElements.forEach(el => {
+                    el.removeEventListener('mouseenter', onMouseEnter);
+                    el.removeEventListener('mouseleave', onMouseLeave);
+                });
+            };
+        }, [gridLayout, isMobile, blurToFocus]);
+
+        // --- Mobile GSAP Entrance Animation ---
         useEffect(() => {
-            const itemElements = containerRef.current?.querySelectorAll('.item-wrapper') || [];
+            if (!isMobile) return;
+            gsap.registerPlugin(ScrollTrigger);
 
-            itemElements.forEach((el) => {
-                const onHover = () => {
-                    if (scaleOnHover) {
-                        gsap.to(el, {
-                            scale: hoverScale,
-                            duration: 0.3,
-                            overwrite: 'auto',
-                        });
-                    }
-                    if (blurToFocus && el.querySelector('.lazy-img')) {
-                        gsap.to(el.querySelector('.lazy-img'), {
-                            filter: 'blur(0px)',
-                            duration: 0.3,
-                        });
-                    }
-                };
+            const cards = containerRef.current?.querySelectorAll('.hgal-card') || [];
+            if (!cards.length) return;
 
-                const onHoverOut = () => {
-                    if (scaleOnHover) {
-                        gsap.to(el, {
-                            scale: 1,
-                            duration: 0.3,
-                            overwrite: 'auto',
-                        });
-                    }
-                    if (blurToFocus && el.querySelector('.lazy-img')) {
-                        gsap.to(el.querySelector('.lazy-img'), {
-                            filter: 'blur(0px)',
-                            duration: 0.3,
-                        });
-                    }
-                };
+            gsap.set(cards, { opacity: 0, x: 60, scale: 0.85 });
 
-                el.addEventListener('mouseenter', onHover);
-                el.addEventListener('mouseleave', onHoverOut);
-
-                return () => {
-                    el.removeEventListener('mouseenter', onHover);
-                    el.removeEventListener('mouseleave', onHoverOut);
-                };
+            ScrollTrigger.batch(cards, {
+                start: "top 85%",
+                onEnter: (batch) => {
+                    gsap.to(batch, {
+                        opacity: 1,
+                        x: 0,
+                        scale: 1,
+                        stagger: 0.1,
+                        duration: 0.8,
+                        ease: 'back.out(1.2)',
+                        overwrite: true
+                    });
+                },
+                once: true
             });
-        }, [scaleOnHover, hoverScale, blurToFocus]);
+
+            return () => ScrollTrigger.getAll().forEach(t => t.kill());
+        }, [isMobile, filteredItems]);
 
         const handleItemClick = useCallback((item) => {
             if (item.url && item.url !== '#') {
@@ -239,7 +186,7 @@ const MasonryOptimized = memo(
             }
         }, []);
 
-        // On mobile, render horizontal scroll gallery
+        // --- Render Mobile ---
         if (isMobile) {
             return (
                 <div className="hgal-wrapper" ref={containerRef}>
@@ -265,12 +212,12 @@ const MasonryOptimized = memo(
             );
         }
 
-        // On desktop, render grid layout
+        // --- Render Desktop ---
         return (
             <div
                 ref={containerRef}
                 className="masonry-container"
-                style={{ height: `${maxHeight}px` }}
+                style={{ height: `${maxHeight}px`, perspective: '1200px' }}
             >
                 <div className="masonry-list" style={{ position: 'relative', width: '100%', height: '100%' }}>
                     {gridLayout.map((item) => (
@@ -278,8 +225,8 @@ const MasonryOptimized = memo(
                             key={item.id}
                             item={item}
                             position={item.position}
-                            animate={true}
-                            blurToFocus={blurToFocus}
+                            animate={false} // Disable old inline willChange animation
+                            blurToFocus={false} // We handle it natively in the parent now
                             isMobile={isMobile}
                             onClick={handleItemClick}
                         />

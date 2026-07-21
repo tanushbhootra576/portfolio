@@ -1,5 +1,5 @@
 :root {
-    --nav-bg: rgba(10, 10, 15, 0.5);
+    --nav-bg: black;
     --nav-border: rgba(255, 255, 255, 0.08);
     --aurora-cyan: #00e5ff;
 }
@@ -36,11 +36,11 @@
     justify-content: space-between;
     align-items: center;
 
-    background: var(--nav-bg);
-    backdrop-filter: blur(16px) saturate(180%);
-    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    background: rgba(10, 10, 15, 0.4);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
 
-    border: 1px solid var(--nav-border);
+    border: 1px solid rgba(255, 255, 255, 0.05);
     border-radius: 50px;
 
     padding: clamp(8px, 1.5vw, 12px) clamp(16px, 4vw, 28px);
@@ -52,7 +52,6 @@
 }
 
 /* Glow border */
-
 .nav-inner::before {
     content: "";
     position: absolute;
@@ -60,10 +59,11 @@
     border-radius: 50px;
     padding: 1px;
 
-    background: linear-gradient(90deg,
-            transparent,
+    background: linear-gradient(135deg,
             rgba(255, 255, 255, 0.2),
-            transparent);
+            transparent 40%,
+            transparent 60%,
+            rgba(255, 255, 255, 0.1));
 
     -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
     mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
@@ -71,7 +71,7 @@
     -webkit-mask-composite: xor;
     mask-composite: exclude;
 
-    opacity: .5;
+    opacity: 0.8;
     pointer-events: none;
 }
 
@@ -90,22 +90,7 @@
     line-height: 1;
 }
 
-.cursor-blink {
-    color: var(--aurora-cyan);
-    animation: blink 1s step-end infinite;
-}
 
-@keyframes blink {
-
-    0%,
-    100% {
-        opacity: 1
-    }
-
-    50% {
-        opacity: 0
-    }
-}
 
 /* ========================= */
 /* Desktop Links */
@@ -117,37 +102,21 @@
 }
 
 .nav-link {
-    color: #a1a1aa;
+    color: rgba(255, 255, 255, 0.5);
     text-decoration: none;
     font-size: .95rem;
     font-weight: 500;
     position: relative;
     padding: .4rem 0;
-    transition: all .3s ease;
+    transition: color .3s ease;
 }
 
 .nav-link:hover {
-    color: white;
-}
-
-.nav-link::after {
-    content: "";
-    position: absolute;
-    bottom: -2px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 0;
-    height: 2px;
-    background: var(--aurora-cyan);
-    transition: width .3s ease;
-}
-
-.nav-link:hover::after {
-    width: 100%;
+    color: rgba(255, 255, 255, 1);
 }
 
 .nav-link.active {
-    color: white;
+    color: rgba(255, 255, 255, 1);
 }
 
 /* ========================= */
@@ -246,7 +215,7 @@
 
 .mobile-nav-link:hover,
 .mobile-nav-link.active {
-    color: var(--aurora-cyan);
+    color: rgba(255, 255, 255, 1);
     background: rgba(255, 255, 255, .05);
 }
 

@@ -6,12 +6,14 @@
     justify-content: center;
     background: transparent;
     box-sizing: border-box;
+    perspective: 2000px;
 }
 
 .scroll-reveal-inner {
     max-width: 1000px;
     display: flex;
     flex-wrap: wrap;
+    transform-style: preserve-3d;
     justify-content: center;
     gap: 1.2rem 1rem;
     font-family: var(--font-sans), "Inter", system-ui, -apple-system, sans-serif;
@@ -23,14 +25,15 @@
 }
 
 .reveal-word-wrapper {
-    overflow: hidden; /* Hides the vertical shift so it slides out from nowhere */
     display: inline-flex;
+    transform-style: preserve-3d;
 }
 
 .reveal-word {
     display: inline-block;
-    will-change: opacity, transform;
+    will-change: opacity, transform, filter;
     color: #ffffff;
+    text-shadow: 0 0 20px rgba(255, 255, 255, 0.4);
 }
 
 @media (max-width: 768px) {

@@ -1,5 +1,5 @@
 :root {
-    --bg-dark: #050507;
+    --bg-dark: #000000;
     --glass-bg: rgba(20, 20, 25, 0.4);
     --glass-border: rgba(255, 255, 255, 0.08);
 }
@@ -8,25 +8,25 @@
     position: relative;
     width: 100%;
     contain: layout paint;
+    perspective: 1500px;
 }
 
 .scroll-stack-card {
     position: sticky;
     top: var(--stack-top, 15%);
-    background: var(--glass-bg);
-    backdrop-filter: blur(20px) saturate(150%);
-    -webkit-backdrop-filter: blur(20px) saturate(150%);
+    background: #000000;
     border-radius: clamp(16px, 3vw, 30px);
     padding: 2px;
     /* Space for animated border */
     margin-bottom: clamp(30px, 5vw, 60px);
     transition: box-shadow 0.3s ease;
     transform-origin: top center;
-    will-change: transform, opacity;
+    will-change: transform, opacity, filter;
     backface-visibility: hidden;
     transform: translateZ(0);
     box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.8);
     overflow: visible;
+    transform-style: preserve-3d;
 }
 
 /* Aurora Glow Background */

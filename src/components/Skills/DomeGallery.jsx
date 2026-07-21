@@ -286,8 +286,20 @@ export default function DomeGallery({
         openedImageHeight
     ]);
 
+    const autoRotateRAF = useRef(null);
     useEffect(() => {
-        applyTransform(rotationRef.current.x, rotationRef.current.y);
+        let lastTime = performance.now();
+        const autoRotate = (time) => {
+            const dt = time - lastTime;
+            lastTime = time;
+            if (!draggingRef.current && !inertiaRAF.current && !openingRef.current) {
+                rotationRef.current.y = wrapAngleSigned(rotationRef.current.y + dt * 0.015); // Adjust speed here
+                applyTransform(rotationRef.current.x, rotationRef.current.y);
+            }
+            autoRotateRAF.current = requestAnimationFrame(autoRotate);
+        };
+        autoRotateRAF.current = requestAnimationFrame(autoRotate);
+        return () => cancelAnimationFrame(autoRotateRAF.current);
     }, []);
 
     const stopInertia = useCallback(() => {

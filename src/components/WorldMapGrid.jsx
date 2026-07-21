@@ -1,6 +1,7 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useRef, useLayoutEffect } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import "./WorldMapGrid.css";
-
 // --- Region cell indices (1-based) ---
 const northAmerica = [19, 20, 21, 73, 74, 75, 76, 77, 123, 124, 127, 128, 129, 130, 131, 132, 177, 178, 179, 181, 182, 183, 184, 185, 186, 187, 188, 228, 229, 230, 231, 232, 233, 234, 237, 238, 239, 240, 241, 242, 243, 283, 284, 285, 286, 287, 288, 289, 293, 294, 295, 296, 297, 332, 333, 334, 337, 339, 340, 341, 342, 343, 348, 349, 350, 351, 352, 387, 388, 389, 390, 391, 392, 393, 394, 395, 396, 397, 398, 399, 404, 405, 406, 407, 441, 442, 443, 444, 445, 446, 447, 448, 449, 450, 451, 452, 453, 454, 455, 459, 460, 497, 498, 499, 500, 501, 502, 503, 504, 505, 506, 507, 509, 510, 511, 514, 552, 553, 554, 555, 556, 557, 558, 559, 560, 561, 562, 564, 565, 566, 607, 610, 611, 612, 613, 614, 615, 616, 619, 620, 621, 622, 666, 667, 668, 669, 670, 671, 672, 674, 675, 676, 722, 723, 724, 725, 726, 727, 728, 729, 730, 731, 778, 779, 780, 781, 782, 783, 784, 785, 786, 834, 835, 836, 837, 838, 839, 889, 890, 891, 892, 893, 894, 944, 945, 946, 947, 948, 949, 1000, 1001, 1002, 1005, 1056, 1057, 1112, 1113, 1114, 1169];
 const southAmerica = [1225, 1226, 1227, 1228, 1229, 1281, 1282, 1283, 1284, 1285, 1335, 1336, 1337, 1338, 1339, 1340, 1341, 1342, 1390, 1391, 1392, 1393, 1394, 1395, 1396, 1397, 1446, 1447, 1448, 1449, 1450, 1451, 1502, 1503, 1504, 1505, 1506, 1557, 1558, 1559, 1560, 1612, 1613, 1614, 1666, 1667, 1668, 1721, 1722, 1776, 1777, 1831, 1832, 1887];
@@ -29,15 +30,76 @@ const getRegionClass = (idx) => {
 };
 
 const WorldMapGrid = () => {
+    const pinRef = useRef(null);
+    const animRef = useRef(null);
+
+    useLayoutEffect(() => {
+        gsap.registerPlugin(ScrollTrigger);
+        let mm = gsap.matchMedia();
+
+        mm.add({
+            isDesktop: "(min-width: 769px)",
+            isMobile: "(max-width: 768px)",
+            reduceMotion: "(prefers-reduced-motion: reduce)"
+        }, (context) => {
+            let { isDesktop, reduceMotion } = context.conditions;
+
+            if (reduceMotion) {
+                gsap.set(".world-map-grid .cell.region", { opacity: 1, scale: 1, y: 0 });
+                return;
+            }
+
+            const pinDistance = isDesktop ? "+=1500" : "+=700";
+            
+            // 1. Trigger the CSS animation early as it enters the screen
+            ScrollTrigger.create({
+                trigger: animRef.current,
+                start: "top 80%", 
+                onEnter: () => animRef.current?.classList.add("is-visible"),
+                onLeaveBack: () => animRef.current?.classList.remove("is-visible")
+            });
+
+            // 2. Pin the map in the center for a while using the outer wrapper
+            ScrollTrigger.create({
+                trigger: pinRef.current,
+                start: "center center",
+                end: pinDistance,
+                pin: true,
+            });
+        });
+
+        return () => mm.revert();
+    }, []);
+
+
+
     const cells = useMemo(() => {
         const items = [];
-        for (let i = 0; i < 35 * 55; i++) {
+        const cols = 55;
+        const rows = 35;
+        const cx = cols / 2;
+        const cy = rows / 2;
+
+        for (let i = 0; i < cols * rows; i++) {
             const idx = i + 1;
             const region = getRegionClass(idx);
+            
+            // OPTIMIZATION: Only render actual land cells
+            if (!region) continue;
+
+            const x = i % cols;
+            const y = Math.floor(i / cols);
+            const dist = Math.sqrt(Math.pow(x - cx, 2) + Math.pow(y - cy, 2));
+
             items.push(
                 <div
-                    className={`cell${region ? ` region ${region}` : ""}`}
+                    className={`cell region ${region}`}
                     key={i}
+                    style={{
+                        gridColumn: x + 1,
+                        gridRow: y + 1,
+                        '--delay': `${dist * 0.04}s`
+                    }}
                 />
             );
         }
@@ -45,10 +107,19 @@ const WorldMapGrid = () => {
     }, []);
 
     return (
-        <div className="world-map-wrapper">
-            <div className="world-map-grid">{cells}</div>
+        <div ref={pinRef} className="world-map-pin-wrapper">
+            <div 
+                className="world-map-wrapper" 
+                ref={animRef}
+            >
+                <div className={`world-map-grid`}>
+                    {cells}
+                </div>
+            </div>
         </div>
     );
 };
 
 export default WorldMapGrid;
+
+

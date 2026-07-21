@@ -15,21 +15,34 @@ export const ScrollRevealText = ({ text }) => {
         const tween = gsap.fromTo(
             words,
             {
-                opacity: 0.15,
-                y: 15,
-                scale: 0.95
+                opacity: 0,
+                z: 1000,
+                x: () => Math.random() * 800 - 400,
+                y: () => Math.random() * 800 - 400,
+                rotationX: () => Math.random() * 180 - 90,
+                rotationY: () => Math.random() * 180 - 90,
+                rotationZ: () => Math.random() * 180 - 90,
+                scale: () => Math.random() * 3 + 1
             },
             {
                 opacity: 1,
+                z: 0,
+                x: 0,
                 y: 0,
+                rotationX: 0,
+                rotationY: 0,
+                rotationZ: 0,
                 scale: 1,
-                stagger: 0.05, // Slight stagger so words light up sequentially
-                ease: "none",
+                stagger: {
+                    each: 0.03,
+                    from: "random" // Assembles randomly like decoding a matrix
+                },
+                ease: "power4.out",
                 scrollTrigger: {
                     trigger: containerRef.current,
-                    start: "top 85%", // Animation starts when top of container is 85% down the screen
-                    end: "center 40%", // Finishes when the center of the container is 40% down
-                    scrub: 1, // 1 second of smoothing to completely eliminate scroll lag/jank
+                    start: "top 95%", 
+                    end: "center 40%", 
+                    scrub: 1.5, // Ultra smooth 3D interpolation
                 }
             }
         );

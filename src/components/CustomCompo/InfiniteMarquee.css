@@ -1,0 +1,112 @@
+.marquee-wrapper {
+    position: relative;
+    padding: 6rem 0;
+    overflow: hidden;
+    background: #000;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.marquee-container {
+    display: flex;
+    white-space: nowrap;
+    overflow: hidden;
+    padding: 1.5rem 0;
+    width: 105vw; /* slightly wider to cover rotated edges */
+    margin-left: -2.5vw;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    background: rgba(10, 10, 15, 0.5);
+    backdrop-filter: blur(10px);
+}
+
+.marquee-container.left-tilt {
+    transform: rotate(-2deg);
+    margin-bottom: -1px; /* collapse border gap */
+}
+
+.marquee-container.right-tilt {
+    transform: rotate(2deg);
+    background: rgba(0, 0, 0, 0.8);
+}
+
+.marquee-track {
+    display: flex;
+    width: max-content;
+    will-change: transform;
+}
+
+.marquee-track.go-left {
+    animation: marquee-scroll-left 40s linear infinite;
+}
+
+.marquee-track.go-right {
+    animation: marquee-scroll-right 40s linear infinite;
+}
+
+.marquee-loop {
+    display: flex;
+    align-items: center;
+}
+
+.solid-text {
+    font-size: clamp(3rem, 6vw, 6rem);
+    font-weight: 900;
+    font-family: var(--font-sans);
+    color: #fff;
+    text-transform: uppercase;
+    letter-spacing: -2px;
+    line-height: 1;
+    transition: color 0.3s ease;
+}
+
+.outline-text {
+    font-size: clamp(3rem, 6vw, 6rem);
+    font-weight: 900;
+    font-family: var(--font-sans);
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(255, 255, 255, 0.5);
+    text-transform: uppercase;
+    letter-spacing: -2px;
+    line-height: 1;
+    transition: all 0.3s ease;
+}
+
+/* Hover effects for premium interaction */
+.marquee-wrapper:hover .solid-text {
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(255, 255, 255, 0.5);
+}
+
+.marquee-wrapper:hover .outline-text {
+    color: var(--accent, #7cff67);
+    -webkit-text-stroke: 1px transparent;
+}
+
+.separator {
+    font-size: clamp(2rem, 4vw, 4rem);
+    color: var(--accent, #7cff67);
+    margin: 0 3rem;
+}
+
+@keyframes marquee-scroll-left {
+    0% { transform: translateX(0%); }
+    100% { transform: translateX(-50%); }
+}
+
+@keyframes marquee-scroll-right {
+    0% { transform: translateX(-50%); }
+    100% { transform: translateX(0%); }
+}
+
+/* Mobile optimizations */
+@media (max-width: 768px) {
+    .marquee-wrapper {
+        padding: 4rem 0;
+    }
+    
+    .separator {
+        margin: 0 1.5rem;
+    }
+}

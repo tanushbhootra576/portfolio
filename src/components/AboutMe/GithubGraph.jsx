@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { GitHubCalendar } from 'react-github-calendar';
+import { Tooltip } from 'react-tooltip';
+import 'react-tooltip/dist/react-tooltip.css';
 import './GithubGraph.css';
 
 const GithubGraph = () => {
@@ -26,7 +28,14 @@ const GithubGraph = () => {
                     theme={{
                         dark: ['#121a26', '#174a31', '#1f8f4a', '#23c55e', '#66ff99']
                     }}
+                    renderBlock={(block, activity) =>
+                        React.cloneElement(block, {
+                            'data-tooltip-id': 'github-tooltip',
+                            'data-tooltip-html': `${activity.count} contributions on ${activity.date}`,
+                        })
+                    }
                 />
+                <Tooltip id="github-tooltip" variant="dark" />
             </div>
         </div>
     );

@@ -14,7 +14,7 @@ const Footer = lazy(() => import('./components/Footer/Footer'));
 const WorldMapGrid = lazy(() => import('./components/WorldMapGrid'));
 const Aurora = lazy(() => import('./components/Footer/Aurora'));
 const Projects3DSection = lazy(() => import('./components/projects/Projects3DSection'));
-const ScrollRevealText = lazy(() => import('./components/CustomCompo/ScrollRevealText'));
+const InfiniteMarquee = lazy(() => import('./components/CustomCompo/InfiniteMarquee'));
 const MasonryOptimized = lazy(() => import('./components/MasonryOptimized'));
 const AboutMe = lazy(() => import('./components/AboutMe/AboutMe'));
 const Timeline = lazy(() => import('./components/timeline/TimeLine'));
@@ -158,16 +158,14 @@ const App = () => {
           </LazySection>
         </section>
 
-        <section id='opensource'>
+        {/* <section id='opensource'>
           <LazySection minHeight={420}>
             <OpenSource />
           </LazySection>
-        </section>
+        </section> */}
         <Spacer size={48} />
-        <LazySection minHeight={120}>
-          <ScrollRevealText
-            text="Engineer by Degree, Developer by Passion. Turning raw ideas into scalable code and building the future through relentless innovation."
-          />
+        <LazySection minHeight={200}>
+          <InfiniteMarquee />
         </LazySection>
 
         <section id="experience">

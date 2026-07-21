@@ -1,11 +1,222 @@
 import React, { useRef, useEffect } from 'react';
 import HyperText from './HyperText';
-import { gsap } from 'gsap';
+import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import './MagicBento.css';
-import Contributions from '../Skills/Contributions';
 import GithubGraph from './GithubGraph';
 gsap.registerPlugin(ScrollTrigger);
+
+const marioColors = {
+    R: '#e52521',
+    B: '#734006',
+    S: '#ffcca6',
+    O: '#0053e5',
+    Y: '#ffd700',
+};
+
+const marioRun1 = [
+    ".......RRRRR....",
+    "......RRRRRRRRR.",
+    "......BBBSSBS...",
+    ".....BSBSSSBSSSS",
+    ".....BSBSSSBSSSS",
+    ".....BBSSSSSSSS.",
+    ".......SSSSSSS..",
+    "......RROBBBOR..",
+    ".....RROOBBBOORR",
+    ".....RROOOOBOORR",
+    ".....SSOOYOOYOOS",
+    ".....SSSOOOOOOOS",
+    ".......OOOOOO...",
+    "......OOO..OOO..",
+    ".....BBB....BBB.",
+    "....BBBB....BBBB"
+];
+
+const marioRun2 = [
+    ".......RRRRR....",
+    "......RRRRRRRRR.",
+    "......BBBSSBS...",
+    ".....BSBSSSBSSSS",
+    ".....BSBSSSBSSSS",
+    ".....BBSSSSSSSS.",
+    ".......SSSSSSS..",
+    "........RROOR...",
+    "......RRROOOORR.",
+    ".....RRROOOOOOOR",
+    ".....SSROOYOORSS",
+    ".....SSSROOOORSS",
+    ".......OOOOOO...",
+    "......OO....OO..",
+    ".....BBB...BBB..",
+    "....BBBB...BBBB."
+];
+
+const marioRun3 = [
+    ".......RRRRR....",
+    "......RRRRRRRRR.",
+    "......BBBSSBS...",
+    ".....BSBSSSBSSSS",
+    ".....BSBSSSBSSSS",
+    ".....BBSSSSSSSS.",
+    ".......SSSSSSS..",
+    ".......RROOOR...",
+    "......RROOOOORR.",
+    ".....RRROOOOORR.",
+    "....SSSROOYOORR.",
+    "....SSSROOOOO...",
+    ".......OOOOOO...",
+    "......OOO...OO..",
+    ".....BBB.....BB.",
+    "....BBBB.....BBB"
+];
+
+const jumpingMario = [
+    ".......RRRRR....",
+    "......RRRRRRRRR.",
+    "......BBBSSBS...",
+    ".....BSBSSSBSSSS",
+    ".....BSBSSSBSSSS",
+    ".....BBSSSSSSSS.",
+    ".......SSSSSSS..",
+    "......RROOOR....",
+    ".....RROOOOORR..",
+    "....RRROOOOORR..",
+    "...SSSROOYOORR..",
+    "...SSSROOOOO....",
+    "......OOOOOO....",
+    ".....OOO...OO...",
+    "....BBB....BBB..",
+    "...BBBB...BBBB.."
+];
+
+const pipeData = [
+    "................",
+    "................",
+    "................",
+    "................",
+    "...GGGGGGGGGG...",
+    "...GLGGGGGGGG...",
+    "...GLLGGGGGGD...",
+    "...GGGGGGGGGD...",
+    "....GGGGGGGG....",
+    "....GLGGGGGD....",
+    "....GLLGGGGD....",
+    "....GGGGGGGD....",
+    "....GGGGGGGD....",
+    "....GGGGGGGD....",
+    "....GGGGGGGD....",
+    "....GGGGGGGD...."
+];
+
+const questionBlock = [
+    "OOOOOOOOOOOOOOOO",
+    "OYYYYYYYYYYYYYYD",
+    "OYYYYYYYYYYYYYYD",
+    "OYYYDYYYYYYDYYYD",
+    "OYYYYDDYYDDYYYYD",
+    "OYYYDYYDDYYDYYYD",
+    "OYYYYDDYYDYYYYYD",
+    "OYYYYYYYDDYYYYYD",
+    "OYYYYYYDDYYYYYYD",
+    "OYYYYYYDDYYYYYYD",
+    "OYYYYYYYYYYYYYYD",
+    "OYYYYYYDDYYYYYYD",
+    "OYYYYYYDDYYYYYYD",
+    "OYYYDYYYYYYDYYYD",
+    "ODDDDDDDDDDDDDDD",
+    "ODDDDDDDDDDDDDDD"
+];
+
+const coinData = [
+    "......YYYY......",
+    "....YYYYYYYY....",
+    "...YYYOOOOYYY...",
+    "..YYYOOOOOOYYY..",
+    ".YYYOOYYYYOOYYY.",
+    ".YYYOOYYYYOOYYY.",
+    ".YYYOOYYYYOOYYY.",
+    ".YYYOOYYYYOOYYY.",
+    ".YYYOOYYYYOOYYY.",
+    ".YYYOOYYYYOOYYY.",
+    ".YYYOOYYYYOOYYY.",
+    "..YYYOOOOOOYYY..",
+    "...YYYOOOOYYY...",
+    "....YYYYYYYY....",
+    "......YYYY......",
+    "................"
+];
+
+const blockColors = { O: '#000000', Y: '#ffce00', D: '#cc6b00' };
+const pipeColors = { G: '#00a800', L: '#80d010', D: '#005800' };
+
+const PixelArt = ({ data, colors, className }) => {
+    const width = data[0].length;
+    const height = data.length;
+    return (
+        <svg 
+            viewBox={`0 0 ${width} ${height}`} 
+            className={`pixel-art ${className}`}
+            xmlns="http://www.w3.org/2000/svg"
+            shapeRendering="crispEdges"
+        >
+            {data.map((row, y) => 
+                row.split('').map((char, x) => {
+                    if (char === '.' || char === ' ') return null;
+                    return (
+                        <rect 
+                            key={`${x}-${y}`} 
+                            x={x} 
+                            y={y} 
+                            width="1" 
+                            height="1" 
+                            fill={colors[char] || '#000'} 
+                        />
+                    )
+                })
+            )}
+        </svg>
+    )
+};
+
+const AnimatedMarioScene = () => {
+    return (
+        <div className="mario-scene black-bg">
+            <div className="star star-1"></div>
+            <div className="star star-2"></div>
+            <div className="star star-3"></div>
+            <div className="star star-4"></div>
+            <div className="star star-5"></div>
+            
+            <div className="level-scroller">
+                {/* Obstacle 1: Pipe */}
+                <PixelArt data={pipeData} colors={pipeColors} className="level-obj pipe-1" />
+                
+                {/* Obstacle 2: Block & Coin */}
+                <PixelArt data={coinData} colors={blockColors} className="level-obj coin-1" />
+                <PixelArt data={questionBlock} colors={blockColors} className="level-obj block-1" />
+                
+                {/* Obstacle 3: Pipe */}
+                <PixelArt data={pipeData} colors={pipeColors} className="level-obj pipe-2" />
+                
+                {/* Obstacle 4: Block & Coin */}
+                <PixelArt data={coinData} colors={blockColors} className="level-obj coin-2" />
+                <PixelArt data={questionBlock} colors={blockColors} className="level-obj block-2" />
+            </div>
+            
+            <div className="mario-runner">
+                <div className="run-group">
+                    <PixelArt data={marioRun1} colors={marioColors} className="mario-frame frame-1" />
+                    <PixelArt data={marioRun2} colors={marioColors} className="mario-frame frame-2" />
+                    <PixelArt data={marioRun3} colors={marioColors} className="mario-frame frame-3" />
+                </div>
+                <PixelArt data={jumpingMario} colors={marioColors} className="frame-jump" />
+            </div>
+
+            <div className="mario-ground"></div>
+        </div>
+    );
+};
 
 const BentoCard = ({ children, className, tiltAmount = 5 }) => {
     const cardRef = useRef(null);
@@ -127,12 +338,10 @@ const MagicBento = () => {
                     />
                 </BentoCard>
 
-                {/* 2. Photography (Square, Bottom Left) */}
-                <BentoCard className="card-photo">
-                    <img src="https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3Y2p5czRjZWxkYzJ2YWZ2cmR2dWY0dHBjMTBvdWFrandrYjM3MHhhNiZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/l1IY5CmYbirEsXWPm/giphy.gif" className="full-bg-img" alt="Camera" />
-                    <div className="overlay-text">
-                        <span>;)</span>
-                    </div>
+                {/* 2. Character / Avatar (Square, Bottom Left) */}
+                <BentoCard className="card-avatar" tiltAmount={15}>
+                    <AnimatedMarioScene />
+            
                 </BentoCard>
 
                 {/* --- MIDDLE & RIGHT COLUMNS --- */}

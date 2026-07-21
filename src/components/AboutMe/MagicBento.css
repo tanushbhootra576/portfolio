@@ -32,7 +32,7 @@
 
 /* Assign Grid Areas */
 .card-profile { grid-area: profile; min-height: clamp(16rem, 50vw, 24rem); }
-.card-photo { grid-area: photo; min-height: 8rem; }
+.card-avatar { grid-area: photo; min-height: 8rem; background: radial-gradient(circle at center, #1a1a1a, #000); }
 .card-name { grid-area: name; }
 .card-status-resume { grid-area: status; }
 .card-academic { grid-area: academic; }
@@ -540,6 +540,231 @@
     opacity: 0.6;
 }
 
+/* --- Mario Avatar Styles --- */
+.card-avatar .card-content {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 0;
+    position: relative;
+    height: 100%;
+}
+
+.avatar-text {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    margin: 0;
+    z-index: 10;
+}
+
+.mario-scene {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #000000;
+    overflow: hidden;
+}
+
+/* Stars Parallax */
+.star {
+    position: absolute;
+    background: #ffffff;
+    width: 2px;
+    height: 2px;
+    border-radius: 50%;
+    opacity: 0;
+}
+.star-1 { top: 15%; animation: starMove 3s linear infinite; }
+.star-2 { top: 40%; width: 3px; height: 3px; animation: starMove 2s linear infinite 0.5s; }
+.star-3 { top: 25%; animation: starMove 4s linear infinite 1s; }
+.star-4 { top: 60%; animation: starMove 2.5s linear infinite 1.5s; }
+.star-5 { top: 10%; width: 3px; height: 3px; animation: starMove 3.5s linear infinite 2s; }
+
+@keyframes starMove {
+    0% { transform: translateX(120px); opacity: 0; }
+    10% { opacity: 0.8; }
+    90% { opacity: 0.8; }
+    100% { transform: translateX(-120px); opacity: 0; }
+}
+
+/* Moving Ground */
+.mario-ground {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 200%;
+    height: 15%;
+    background: repeating-linear-gradient(
+        90deg,
+        #cc6b00 0px,
+        #cc6b00 20px,
+        #734006 20px,
+        #734006 40px
+    );
+    animation: groundMove 0.4s linear infinite;
+    z-index: 5;
+    border-top: 2px solid #555;
+}
+@keyframes groundMove {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-40px); }
+}
+
+/* The Scrolling Level Container */
+.level-scroller {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    animation: scrollLevel 6s linear infinite;
+    z-index: 6;
+}
+@keyframes scrollLevel {
+    0% { transform: translateX(300px); }
+    100% { transform: translateX(-800px); }
+}
+
+.level-obj {
+    position: absolute;
+}
+
+/* Obstacles Positioned Mathematically */
+.pipe-1 { bottom: 14%; left: 80px; width: 45px; height: 45px; }
+.block-1 { bottom: 60%; left: 300px; width: 30px; height: 30px; animation: bumpBlock1 6s linear infinite; }
+.pipe-2 { bottom: 14%; left: 520px; width: 45px; height: 45px; }
+.block-2 { bottom: 60%; left: 740px; width: 30px; height: 30px; animation: bumpBlock2 6s linear infinite; }
+
+/* Block 1 (Hit at 50%) */
+@keyframes bumpBlock1 {
+    0%, 49% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+    52%, 100% { transform: translateY(0); }
+}
+
+/* Block 2 (Hit at 90%) */
+@keyframes bumpBlock2 {
+    0%, 89% { transform: translateY(0); }
+    90% { transform: translateY(-12px); }
+    92%, 100% { transform: translateY(0); }
+}
+
+/* Coins */
+.coin-1 { bottom: 60%; left: 305px; width: 20px; height: 20px; opacity: 0; animation: popCoin1 6s linear infinite; }
+@keyframes popCoin1 {
+    0%, 49% { transform: translateY(0); opacity: 0; }
+    50% { transform: translateY(0); opacity: 1; }
+    54% { transform: translateY(-40px) scale(1.2); opacity: 1; }
+    58%, 100% { transform: translateY(-50px); opacity: 0; }
+}
+
+.coin-2 { bottom: 60%; left: 745px; width: 20px; height: 20px; opacity: 0; animation: popCoin2 6s linear infinite; }
+@keyframes popCoin2 {
+    0%, 89% { transform: translateY(0); opacity: 0; }
+    90% { transform: translateY(0); opacity: 1; }
+    94% { transform: translateY(-40px) scale(1.2); opacity: 1; }
+    98%, 100% { transform: translateY(-50px); opacity: 0; }
+}
+
+/* Mario Runner Container (Jumping Engine) */
+.mario-runner {
+    position: absolute;
+    bottom: 14%; 
+    left: 50px; /* Fixed anchor for perfect sync */
+    width: 48px;
+    height: 48px;
+    z-index: 10;
+    animation: marioActionSequence 6s linear infinite;
+}
+@keyframes marioActionSequence {
+    /* Base ground */
+    0%, 22% { bottom: 14%; }
+    /* Jump 1 (Pipe) */
+    23% { bottom: 14%; }
+    30% { bottom: 64%; } /* Apex */
+    37% { bottom: 14%; }
+    
+    38%, 42% { bottom: 14%; }
+    /* Jump 2 (Block) */
+    43% { bottom: 14%; }
+    50% { bottom: 60%; } /* Apex */
+    57% { bottom: 14%; }
+
+    58%, 62% { bottom: 14%; }
+    /* Jump 3 (Pipe) */
+    63% { bottom: 14%; }
+    70% { bottom: 64%; } /* Apex */
+    77% { bottom: 14%; }
+
+    78%, 82% { bottom: 14%; }
+    /* Jump 4 (Block) */
+    83% { bottom: 14%; }
+    90% { bottom: 60%; } /* Apex */
+    97% { bottom: 14%; }
+    
+    98%, 100% { bottom: 14%; }
+}
+
+/* Run Group & Frames */
+.run-group {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    animation: hideDuringJumps 6s linear infinite, marioRunBounce 0.3s infinite;
+}
+@keyframes marioRunBounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-3px); }
+}
+@keyframes hideDuringJumps {
+    0%, 22% { opacity: 1; }
+    23%, 37% { opacity: 0; }
+    38%, 42% { opacity: 1; }
+    43%, 57% { opacity: 0; }
+    58%, 62% { opacity: 1; }
+    63%, 77% { opacity: 0; }
+    78%, 82% { opacity: 1; }
+    83%, 97% { opacity: 0; }
+    98%, 100% { opacity: 1; }
+}
+
+.frame-jump {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    opacity: 0;
+    animation: showDuringJumps 6s linear infinite;
+}
+@keyframes showDuringJumps {
+    0%, 22% { opacity: 0; }
+    23%, 37% { opacity: 1; }
+    38%, 42% { opacity: 0; }
+    43%, 57% { opacity: 1; }
+    58%, 62% { opacity: 0; }
+    63%, 77% { opacity: 1; }
+    78%, 82% { opacity: 0; }
+    83%, 97% { opacity: 1; }
+    98%, 100% { opacity: 0; }
+}
+
+.mario-frame {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+}
+.frame-1 { animation: showFrame1 0.3s infinite; }
+.frame-2 { animation: showFrame2 0.3s infinite; }
+.frame-3 { animation: showFrame3 0.3s infinite; }
+
+@keyframes showFrame1 { 0%, 33% { opacity: 1; } 34%, 100% { opacity: 0; } }
+@keyframes showFrame2 { 0%, 33% { opacity: 0; } 34%, 66% { opacity: 1; } 67%, 100% { opacity: 0; } }
+@keyframes showFrame3 { 0%, 66% { opacity: 0; } 67%, 100% { opacity: 1; } }
+
 .overlay-text {
     margin-top: auto;
     background: rgba(0, 0, 0, 0.6);
@@ -599,7 +824,7 @@
         min-height: 12rem;
     }
 
-    .card-photo,
+    .card-avatar,
     .card-status-resume,
     .card-academic,
     .card-expertise,

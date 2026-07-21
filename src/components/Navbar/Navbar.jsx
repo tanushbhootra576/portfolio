@@ -3,74 +3,51 @@ import './Navbar.css';
 
 export default function Navbar() {
     const [mobileOpen, setMobileOpen] = useState(false);
-    const [isHidden, setIsHidden] = useState(true);
+    const [isHidden, setIsHidden] = useState(false);
+    const [isAtTop, setIsAtTop] = useState(true);
 
     useEffect(() => {
-        let isScrolling = false;
-        let scrollStopTimer = null;
+        let lastScrollY = window.scrollY;
 
-        const isLandingVisible = () => {
-            const landing = document.querySelector('.landing-cmp1');
-            if (!landing) return false;
+        const handleScroll = () => {
+            const currentScrollY = window.scrollY;
+            
+            // Check if at the absolute top of the page
+            setIsAtTop(currentScrollY < 50);
 
-            const rect = landing.getBoundingClientRect();
-            const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
-
-            return rect.top < viewportHeight * 0.9 && rect.bottom > 120;
-        };
-
-        const updateNavbarVisibility = () => {
-            const shouldHide = isScrolling || isLandingVisible();
-            setIsHidden(shouldHide);
-
-            if (shouldHide) {
-                setMobileOpen(false);
+            // Hide if scrolling down and past 100px. Show if scrolling up.
+            if (currentScrollY > lastScrollY && currentScrollY > 100) {
+                setIsHidden(true);
+                setMobileOpen(false); // Close mobile menu when scrolling down
+            } else {
+                setIsHidden(false);
             }
+
+            lastScrollY = currentScrollY;
         };
 
-        const onScroll = () => {
-            isScrolling = true;
-            updateNavbarVisibility();
+        window.addEventListener('scroll', handleScroll, { passive: true });
+        
+        // Initial check
+        handleScroll();
 
-            if (scrollStopTimer) clearTimeout(scrollStopTimer);
-
-            scrollStopTimer = setTimeout(() => {
-                isScrolling = false;
-                updateNavbarVisibility();
-            }, 180);
-        };
-
-        const onResize = () => {
-            updateNavbarVisibility();
-        };
-
-        updateNavbarVisibility();
-
-        window.addEventListener('scroll', onScroll, { passive: true });
-        window.addEventListener('resize', onResize);
-
-        return () => {
-            window.removeEventListener('scroll', onScroll);
-            window.removeEventListener('resize', onResize);
-            if (scrollStopTimer) clearTimeout(scrollStopTimer);
-        };
+        return () => window.removeEventListener('scroll', handleScroll);
     }, []);
 
     return (
-        <nav className={`navbar ${isHidden ? 'navbar--hidden' : ''}`} aria-label="Primary">
+        <nav className={`navbar ${isHidden ? 'navbar--hidden' : ''} ${isAtTop ? 'navbar--top' : ''}`} aria-label="Primary">
             <div className="nav-inner">
                 {/* Brand Logo */}
                 <a href="#about" className="logo">
-                    &gt;_Tanush<span className="cursor-blink">|</span>
+                    TANUSH<span style={{ color: 'var(--accent, #7cff67)' }}>.</span>
                 </a>
 
                 {/* Desktop Links */}
                 <div className="links">
                     <a href="#about" className="nav-link">About</a>
                     <a href="#skills" className="nav-link">Skills</a>
-                    <a href="#experience" className="nav-link">Experience</a>
                     <a href="#projects" className="nav-link">Projects</a>
-                    <a href="#opensource" className="nav-link">Open Source</a>
+                    <a href="#experience" className="nav-link">Experience</a>
                     <a href="#contact" className="nav-link">Contact</a>
                 </div>
 
@@ -92,9 +69,8 @@ export default function Navbar() {
                 <div className="mobile-menu-inner">
                     <a href="#about" onClick={() => setMobileOpen(false)} className="mobile-nav-link">About</a>
                     <a href="#skills" onClick={() => setMobileOpen(false)} className="mobile-nav-link">Skills</a>
-                    <a href="#experience" onClick={() => setMobileOpen(false)} className="mobile-nav-link">Experience</a>
                     <a href="#projects" onClick={() => setMobileOpen(false)} className="mobile-nav-link">Projects</a>
-                    <a href="#opensource" onClick={() => setMobileOpen(false)} className="mobile-nav-link">Open Source</a>
+                    <a href="#experience" onClick={() => setMobileOpen(false)} className="mobile-nav-link">Experience</a>
                     <a href="#contact" onClick={() => setMobileOpen(false)} className="mobile-nav-link">Contact</a>
                 </div>
             </div>

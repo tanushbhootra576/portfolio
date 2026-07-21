@@ -37,12 +37,12 @@ const projects = [
         github: "https://github.com/tanushbhootra576/use-web-kit"
     },
     {
-        title: "CampusConnect",
-        description: "A secure, comprehensive academic management platform and social hub designed for student collaboration, featuring automated web-scraping utilities for instant portal syncing and an integrated distributed file drive.",
-        tech: ["Next.js", "TypeScript", "MongoDB", "Puppeteer", "TailwindCSS"],
+        title: "Grid",
+        description: "Grid is a scalable, Next.js based platform engineered for academic networking, portfolio verification, and hyper-local community management.",
+        tech: ["Next.js", "TypeScript", "MongoDB", "WebLLM", "TailwindCSS"],
         image: "/imgs/CampusConnect.webp",
         link: "https://studentverse-amber.vercel.app/",
-        github: "https://github.com/tanushbhootra576/camp.git"
+        github: "https://github.com/tanushbhootra576/grid.git"
     },
     {
         title: "JurisAI",
@@ -239,7 +239,7 @@ const Projects3DSection = () => {
                     <div className="projects-title-wrapper">
                         <div style={{ position: 'relative', height: 'clamp(60px, 12vw, 120px)' }}>
                             <TextPressure
-                                text="Featured Projects"
+                                text="Featured Project"
                                 flex
                                 alpha={false}
                                 stroke={false}
