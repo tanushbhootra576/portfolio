@@ -231,7 +231,7 @@ export default function TheNewSkill() {
 
                     {/* Stage 5: Globe Reveal */}
                     <div className="k-globe-wrapper">
-                        <div style={{ width: '100%', height: '100%', pointerEvents: 'auto' }}>
+                        <div style={{ width: '100%', height: '100%' }}>
                             <DomeGallery activeSkillIndex={0} />
                         </div>
                     </div>
