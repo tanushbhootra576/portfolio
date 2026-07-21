@@ -239,7 +239,7 @@ const Projects3DSection = () => {
                     <div className="projects-title-wrapper">
                         <div style={{ position: 'relative', height: 'clamp(60px, 12vw, 120px)' }}>
                             <TextPressure
-                                text="Featured Project"
+                                text="Featured Projects"
                                 flex
                                 alpha={false}
                                 stroke={false}
@@ -248,7 +248,7 @@ const Projects3DSection = () => {
                                 italic
                                 textColor="#ffffff"
                                 strokeColor="#5227FF"
-                                minFontSize={1}
+                                minFontSize={0.5}
                             />
                         </div>
                     </div>
